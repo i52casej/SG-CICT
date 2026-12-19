@@ -10,15 +10,34 @@ Solicitante::Solicitante(int id, const std::string& nombre, const std::string& c
     : Usuario(id, nombre, correo, estadoCuenta), tipoPerfil(tipoPerfil), empresa(empresa) {}
 
 // ----- HU-01 · Juan -----
-void Solicitante::solicitarAcceso(const std::string& /*nombre*/, const std::string& /*correo*/,
-                                  TipoPerfil /*tipoPerfil*/, Empresa* /*empresa*/) {
-    // PENDIENTE (HU-01)
-    // 1. Si falta el nombre o el correo, lanzar std::invalid_argument
-    // 2. Si el correo ya existe en Usuario::listarUsuarios(), lanzar std::runtime_error
-    // 3. Si el perfil es UCO y el correo no termina en @uco.es, lanzar std::invalid_argument
-    // 4. Si es EXTERNO y no hay empresa, o su vínculo está vacío, lanzar std::invalid_argument
-    // 5. Guardar los datos en el objeto y dejar la cuenta PENDIENTE
-    throw std::logic_error("HU-01 pendiente: solicitarAcceso()");
+void Solicitante::solicitarAcceso(const std::string& nombre, const std::string& correo, TipoPerfil tipoPerfil,
+                                  Empresa* empresa) {
+    // El nombre y el correo son obligatorios
+    if (nombre.empty() || correo.empty())
+        throw std::invalid_argument("El nombre y el correo son obligatorios");
+
+    // No puede haber dos cuentas con el mismo correo (este objeto también está en la lista: se salta)
+    for (const Usuario* usuario : Usuario::listarUsuarios())
+        if (usuario != this && usuario->getCorreo() == correo)
+            throw std::runtime_error("Ya existe una cuenta con el correo " + correo);
+
+    // Los usuarios de la UCO se identifican con su correo institucional
+    const std::string dominioUCO = "@uco.es";
+    bool correoUCO = correo.size() > dominioUCO.size() &&
+                     correo.compare(correo.size() - dominioUCO.size(), dominioUCO.size(), dominioUCO) == 0;
+    if (tipoPerfil == TipoPerfil::UCO && !correoUCO)
+        throw std::invalid_argument("Un usuario de la UCO debe usar un correo @uco.es");
+
+    // Los externos indican su empresa y su vínculo con la UCO
+    if (tipoPerfil == TipoPerfil::EXTERNO && (empresa == nullptr || empresa->getVinculoUCO().empty()))
+        throw std::invalid_argument("Un usuario externo debe indicar su empresa y su vínculo con la UCO");
+
+    // La cuenta queda pendiente hasta que la valide el administrador (HU-02)
+    this->nombre = nombre;
+    this->correo = correo;
+    this->tipoPerfil = tipoPerfil;
+    this->empresa = (tipoPerfil == TipoPerfil::EXTERNO) ? empresa : nullptr;
+    estadoCuenta = EstadoCuenta::PENDIENTE;
 }
 
 // ----- HU-05 · David -----
