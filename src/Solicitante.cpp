@@ -22,16 +22,16 @@ void Solicitante::solicitarAcceso(const std::string& /*nombre*/, const std::stri
 }
 
 // ----- HU-05 · David -----
-float Solicitante::horasReservadasEnDia(const Date& /*fecha*/) const {
-    // PENDIENTE (HU-05)
-    // Sumar duracionHoras() de las reservas CONFIRMADAS de esa fecha
-    throw std::logic_error("HU-05 pendiente: horasReservadasEnDia()");
+float Solicitante::horasReservadasEnDia(const Date& fecha) const {
+    float total = 0;
+    for (const auto& reserva : reservas) {
+        if (reserva->getEstado() == EstadoReserva::CONFIRMADA && reserva->getFecha() == fecha) total += reserva->duracionHoras();
+    }
+    return total;
 }
 
-void Solicitante::adjuntarSolicitudTecnico(Reserva& /*reserva*/) {
-    // PENDIENTE (HU-05)
-    // Marcar en la reserva que se solicita un técnico
-    throw std::logic_error("HU-05 pendiente: adjuntarSolicitudTecnico()");
+void Solicitante::adjuntarSolicitudTecnico(Reserva& reserva) {
+    reserva.setSolicitaTecnico(true);
 }
 
 std::shared_ptr<Reserva> Solicitante::reservar(Equipo& /*equipo*/, const Date& /*fecha*/, const Time& /*horaInicio*/,

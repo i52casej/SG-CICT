@@ -20,12 +20,15 @@ Equipo::~Equipo() { equipos.erase(std::remove(equipos.begin(), equipos.end(), th
 const std::vector<Equipo*>& Equipo::listarEquipos() { return equipos; }
 
 // ----- HU-05 · David -----
-bool Equipo::estaDisponible(const Date& /*fecha*/, const Time& /*horaInicio*/, const Time& /*horaFin*/) const {
-    // PENDIENTE (HU-05)
-    // 1. Si el estado no es DISPONIBLE, devolver false
-    // 2. Si alguna reserva CONFIRMADA de esa fecha se solapa con la franja, devolver false
-    // 3. En otro caso, devolver true
-    throw std::logic_error("HU-05 pendiente: estaDisponible()");
+bool Equipo::estaDisponible(const Date& fecha, const Time& horaInicio, const Time& horaFin) const {
+    if (estado != EstadoEquipo::DISPONIBLE) return false;
+
+    for (const auto& reserva : reservas) {
+        if (reserva->getEstado() == EstadoReserva::CONFIRMADA && reserva->getFecha() == fecha &&
+            reserva->seSolapaCon(horaInicio, horaFin))
+            return false;
+    }
+    return true;
 }
 
 // ----- HU-11 y HU-12 · Jesús -----
