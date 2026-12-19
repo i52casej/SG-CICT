@@ -23,15 +23,11 @@ void Reserva::confirmar() { estado = EstadoReserva::CONFIRMADA; }
 
 // ----- HU-05 · David -----
 float Reserva::duracionHoras() const {
-    // PENDIENTE (HU-05): diferencia entre horaFin y horaInicio, en horas (usar enMinutos())
-    throw std::logic_error("HU-05 pendiente: duracionHoras()");
+    return (horaFin.enMinutos() - horaInicio.enMinutos()) / 60.0f;
 }
 
-bool Reserva::seSolapaCon(const Time& /*otroInicio*/, const Time& /*otroFin*/) const {
-    // PENDIENTE (HU-05)
-    // Dos franjas se solapan si cada una empieza antes de que termine la otra.
-    // 10:00-11:00 y 11:00-12:00 NO se solapan.
-    throw std::logic_error("HU-05 pendiente: seSolapaCon()");
+bool Reserva::seSolapaCon(const Time& otroInicio, const Time& otroFin) const {
+    return horaInicio < otroFin && otroInicio < horaFin;
 }
 
 // ----- HU-12 · Jesús -----
