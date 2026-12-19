@@ -1,0 +1,4 @@
+build/
+.vscode/
+# Datos generados al usar el programa (los de ejemplo sí se suben)
+src/datos/*.csv

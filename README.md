@@ -1,5 +1,42 @@
-# Taller de Git
-**Equipo 405** · Ingeniería del Software
-1. Commits
-2. Ramas
-3. Conflictos
+# SG-CICT
+
+Sistema de Gestión del Centro de Instrumentación Científico-Técnica (CICT) de la Universidad de Córdoba.
+Práctica final de Ingeniería del Software, curso 2026/27 · **Equipo 405**
+
+## Equipo
+
+* Juan Cátedra Seoane (i52casej)
+* David Marín Lorenzo (i52malod)
+* Jesús Moisés Caballero Moreno (i52camoj)
+
+## Contenido
+
+| Carpeta | Qué hay |
+|---|---|
+| `src` | Código fuente en C++ y datos de ejemplo |
+| `tests` | Pruebas unitarias con Google Test |
+| `video` | Enlace al vídeo tutorial |
+
+## Vídeo tutorial
+
+Enlace: pendiente de grabar.
+
+## Compilar y ejecutar
+
+Hace falta un compilador de C++17 y CMake. Desde la carpeta del proyecto:
+
+```
+cmake -S . -B build
+cmake --build build
+./build/sg-cict
+```
+
+En Windows con MinGW, añade `-G "MinGW Makefiles"` a la primera orden.
+
+## Pruebas
+
+```
+cmake -S . -B build -DPRUEBAS=ON
+cmake --build build
+./build/pruebas
+```
