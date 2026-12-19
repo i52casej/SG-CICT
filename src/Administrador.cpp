@@ -11,22 +11,27 @@ void Administrador::enviarAviso(const Usuario& destinatario, const std::string& 
 
 // ----- HU-02 · Juan -----
 std::vector<Solicitante*> Administrador::consultarSolicitudesPendientes() const {
-    // PENDIENTE (HU-02)
-    // Recorrer Usuario::listarUsuarios() y quedarse con los Solicitante (dynamic_cast)
-    // cuya cuenta esté PENDIENTE
-    throw std::logic_error("HU-02 pendiente: consultarSolicitudesPendientes()");
+    std::vector<Solicitante*> pendientes;
+    for (Usuario* usuario : Usuario::listarUsuarios()) {
+        Solicitante* solicitante = dynamic_cast<Solicitante*>(usuario);
+        if (solicitante != nullptr && solicitante->getEstadoCuenta() == EstadoCuenta::PENDIENTE)
+            pendientes.push_back(solicitante);
+    }
+    return pendientes;
 }
 
-void Administrador::validarSolicitud(Solicitante& /*solicitante*/) {
-    // PENDIENTE (HU-02)
-    // 1. Si la cuenta no está PENDIENTE, lanzar std::runtime_error
-    // 2. Cambiar la cuenta a VALIDADA
-    // 3. Avisar al solicitante con enviarAviso()
-    throw std::logic_error("HU-02 pendiente: validarSolicitud()");
+void Administrador::validarSolicitud(Solicitante& solicitante) {
+    if (solicitante.getEstadoCuenta() != EstadoCuenta::PENDIENTE)
+        throw std::runtime_error("La solicitud de " + solicitante.getCorreo() + " no está pendiente");
+    solicitante.setEstadoCuenta(EstadoCuenta::VALIDADA);
+    enviarAviso(solicitante, "Solicitud de acceso validada",
+                "Tu cuenta en SG-CICT ha sido validada. Ya puedes reservar equipos.");
 }
 
-void Administrador::rechazarSolicitud(Solicitante& /*solicitante*/) {
-    // PENDIENTE (HU-02)
-    // Igual que validarSolicitud(), pero la cuenta pasa a RECHAZADA
-    throw std::logic_error("HU-02 pendiente: rechazarSolicitud()");
+void Administrador::rechazarSolicitud(Solicitante& solicitante) {
+    if (solicitante.getEstadoCuenta() != EstadoCuenta::PENDIENTE)
+        throw std::runtime_error("La solicitud de " + solicitante.getCorreo() + " no está pendiente");
+    solicitante.setEstadoCuenta(EstadoCuenta::RECHAZADA);
+    enviarAviso(solicitante, "Solicitud de acceso rechazada",
+                "Tu solicitud de acceso a SG-CICT ha sido rechazada.");
 }
