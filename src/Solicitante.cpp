@@ -34,17 +34,23 @@ void Solicitante::adjuntarSolicitudTecnico(Reserva& reserva) {
     reserva.setSolicitaTecnico(true);
 }
 
-std::shared_ptr<Reserva> Solicitante::reservar(Equipo& /*equipo*/, const Date& /*fecha*/, const Time& /*horaInicio*/,
-                                               const Time& /*horaFin*/) {
-    // PENDIENTE (HU-05)
-    // 1. Si la cuenta no está validada, lanzar std::runtime_error
-    // 2. Si horaFin no es posterior a horaInicio, lanzar std::invalid_argument
-    // 3. Si las horas de ese día más las nuevas superan MAX_HORAS_DIA, lanzar std::runtime_error
-    // 4. Si !equipo.estaDisponible(...), lanzar std::runtime_error
-    // 5. Crear la reserva con std::make_shared
-    // 6. Si el equipo requiere supervisión, llamar a adjuntarSolicitudTecnico()
-    // 7. Confirmarla, añadirla al equipo y al solicitante, y devolverla
-    // HU-07 (después de HU-05): si la franja está ocupada solo por usuarios externos y este usuario
-    // es de la UCO, cancelar esas reservas con cancelar() y seguir adelante
-    throw std::logic_error("HU-05 pendiente: reservar()");
+std::shared_ptr<Reserva> Solicitante::reservar(Equipo& equipo, const Date& fecha, const Time& horaInicio,
+                                               const Time& horaFin) {
+    // Comprobaciones
+    if (!estaValidado()) throw std::runtime_error("Tu cuenta no está validada");
+    if (!(horaInicio < horaFin)) throw std::invalid_argument("La hora de fin debe ser posterior a la de inicio");
+    if (fecha < Date::hoy()) throw std::invalid_argument("La fecha ya ha pasado");
+
+    float horasNuevas = (horaFin.enMinutos() - horaInicio.enMinutos()) / 60.0f;
+    if (horasReservadasEnDia(fecha) + horasNuevas > MAX_HORAS_DIA)
+        throw std::runtime_error("No puedes reservar más de dos horas al día");
+    if (!equipo.estaDisponible(fecha, horaInicio, horaFin)) throw std::runtime_error("El equipo no está disponible en esa franja");
+
+    // Creación de la reserva
+    auto reserva = std::make_shared<Reserva>(*this, equipo, fecha, horaInicio, horaFin);
+    if (equipo.getRequiereSupervision()) adjuntarSolicitudTecnico(*reserva);
+    reserva->confirmar();
+    equipo.agregarReserva(reserva);
+    agregarReserva(reserva);
+    return reserva;
 }
