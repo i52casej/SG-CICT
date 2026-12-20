@@ -9,10 +9,10 @@
 void Tecnico::cerrarIncidencia(Incidencia& incidencia) { incidencia.cerrar(); }
 
 // ----- HU-09 · Jesús -----
-void Tecnico::cambiarEstadoEquipo(Equipo& /*equipo*/, EstadoEquipo /*nuevoEstado*/) {
-    // PENDIENTE (HU-09)
-    // 1. Si el equipo tiene una incidencia abierta y el nuevo estado es DISPONIBLE,
-    //    lanzar std::runtime_error: antes hay que cerrar la incidencia
-    // 2. Llamar a equipo.cambiarEstado()
-    throw std::logic_error("HU-09 pendiente: cambiarEstadoEquipo()");
+void Tecnico::cambiarEstadoEquipo(Equipo& equipo, EstadoEquipo nuevoEstado) {
+    // CU11, flujo 2a: un equipo con una incidencia abierta no vuelve a estar disponible
+    if (nuevoEstado == EstadoEquipo::DISPONIBLE && equipo.tieneIncidenciaAbierta())
+        throw std::runtime_error(equipo.getNombre() +
+                                 " tiene una incidencia abierta: antes hay que cerrarla (opción 8)");
+    equipo.cambiarEstado(nuevoEstado);
 }
