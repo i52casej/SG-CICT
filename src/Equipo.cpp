@@ -33,19 +33,20 @@ bool Equipo::estaDisponible(const Date& fecha, const Time& horaInicio, const Tim
 
 // ----- HU-11 y HU-12 · Jesús -----
 bool Equipo::tieneIncidenciaAbierta() const {
-    // PENDIENTE (HU-11)
-    // Devolver true si alguna incidencia del equipo está abierta
-    throw std::logic_error("HU-11 pendiente: tieneIncidenciaAbierta()");
+    for (const auto& incidencia : incidencias)
+        if (incidencia->estaAbierta()) return true;
+    return false;
 }
 
 void Equipo::bloquear() {
-    // PENDIENTE (HU-12)
-    // 1. Poner el equipo en estado AVERIADO
-    // 2. Cancelar cada reserva CONFIRMADA cuya fecha sea hoy o posterior (Date::hoy())
-    throw std::logic_error("HU-12 pendiente: bloquear()");
+    // 1. El equipo deja de poder reservarse
+    estado = EstadoEquipo::AVERIADO;
+
+    // 2. Cancelar las reservas confirmadas de hoy en adelante (las pasadas ya se usaron)
+    const Date hoy = Date::hoy();
+    for (const auto& reserva : reservas)
+        if (reserva->getEstado() == EstadoReserva::CONFIRMADA && !(reserva->getFecha() < hoy))
+            reserva->cancelar("el equipo está averiado y queda bloqueado hasta que se repare");
 }
 
-void Equipo::desbloquear() {
-    // PENDIENTE (HU-12): volver a poner el equipo DISPONIBLE
-    throw std::logic_error("HU-12 pendiente: desbloquear()");
-}
+void Equipo::desbloquear() { estado = EstadoEquipo::DISPONIBLE; }

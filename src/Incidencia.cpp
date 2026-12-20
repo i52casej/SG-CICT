@@ -8,9 +8,7 @@ int Incidencia::siguienteId = 1;
 
 // ----- HU-12 · Jesús -----
 void Incidencia::cerrar() {
-    // PENDIENTE (HU-12)
-    // 1. Si ya está cerrada, lanzar std::runtime_error
-    // 2. Cambiar el estado a CERRADA
-    // 3. Llamar a equipo.desbloquear()
-    throw std::logic_error("HU-12 pendiente: cerrar()");
+    if (!estaAbierta()) throw std::runtime_error("La incidencia " + std::to_string(id) + " ya está cerrada");
+    estado = EstadoIncidencia::CERRADA;
+    equipo.desbloquear(); // el equipo vuelve a estar DISPONIBLE
 }
