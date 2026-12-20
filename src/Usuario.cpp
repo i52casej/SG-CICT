@@ -29,12 +29,24 @@ void Usuario::setContrasena(const std::string& nuevaContrasena) {
 const std::vector<Usuario*>& Usuario::listarUsuarios() { return usuarios; }
 
 // ----- HU-11 · Jesús -----
-std::shared_ptr<Incidencia> Usuario::registrarIncidencia(Equipo& /*equipo*/, const std::string& /*descripcion*/) {
-    // PENDIENTE (HU-11)
-    // 1. Si la descripción está vacía, lanzar std::invalid_argument
-    // 2. Si equipo.tieneIncidenciaAbierta(), lanzar std::runtime_error
-    // 3. Crear la incidencia con std::make_shared y añadirla al equipo
-    // 4. Llamar a equipo.bloquear()
+std::shared_ptr<Incidencia> Usuario::registrarIncidencia(Equipo& equipo, const std::string& descripcion) {
+    // 1. Comprobar la descripción: no puede estar vacía ni romper el fichero CSV
+    if (descripcion.find_first_not_of(" \t") == std::string::npos)
+        throw std::invalid_argument("La descripción de la avería no puede estar vacía");
+    if (descripcion.find(';') != std::string::npos)
+        throw std::invalid_argument("La descripción no puede contener el carácter ;");
+
+    // 2. Solo puede haber una incidencia abierta por equipo
+    if (equipo.tieneIncidenciaAbierta())
+        throw std::runtime_error(equipo.getNombre() + " ya tiene una incidencia abierta");
+
+    // 3. Crear la incidencia (nace ABIERTA) y añadirla al equipo
+    auto incidencia = std::make_shared<Incidencia>(equipo, *this, descripcion, Date::hoy());
+    equipo.agregarIncidencia(incidencia);
+
+    // 4. HU-12: bloquear el equipo y cancelar sus reservas
+    equipo.bloquear();
+
     // 5. Devolver la incidencia
-    throw std::logic_error("HU-11 pendiente: registrarIncidencia()");
+    return incidencia;
 }
