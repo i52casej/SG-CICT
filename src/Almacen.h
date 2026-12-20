@@ -16,6 +16,8 @@ public:
 
     void cargar();  // si no hay datos guardados, usa los de la carpeta ejemplo
     void guardar();
+    // Auditoría (RNF4): añade una línea con la fecha, la hora, el usuario y la acción
+    void registrarAccion(const Usuario& usuario, const std::string& accion) const;
 
     Usuario* buscarUsuario(const std::string& correo) const; // nullptr si no existe
     Equipo* buscarEquipo(int id) const;                      // nullptr si no existe
