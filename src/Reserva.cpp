@@ -31,10 +31,24 @@ bool Reserva::seSolapaCon(const Time& otroInicio, const Time& otroFin) const {
 }
 
 // ----- HU-12 · Jesús -----
-void Reserva::cancelar(const std::string& /*motivo*/) {
-    // PENDIENTE (HU-12)
-    // 1. Buscar un Administrador en Usuario::listarUsuarios() (dynamic_cast)
-    // 2. Cambiar el estado a CANCELADA
-    // 3. Avisar al solicitante con enviarAviso(): equipo, fecha, franja y motivo
-    throw std::logic_error("HU-12 pendiente: cancelar()");
+void Reserva::cancelar(const std::string& motivo) {
+    if (estado == EstadoReserva::CANCELADA)
+        throw std::runtime_error("La reserva " + std::to_string(id) + " ya está cancelada");
+
+    // 1. Buscar al administrador, que es quien envía los avisos del sistema
+    Administrador* administrador = nullptr;
+    for (Usuario* usuario : Usuario::listarUsuarios()) {
+        administrador = dynamic_cast<Administrador*>(usuario);
+        if (administrador != nullptr) break;
+    }
+
+    // 2. Cancelar la reserva
+    estado = EstadoReserva::CANCELADA;
+
+    // 3. Avisar al solicitante (si no hay administrador, la reserva se cancela igual, sin aviso)
+    if (administrador != nullptr)
+        administrador->enviarAviso(solicitante, "Reserva cancelada",
+                                   "Tu reserva de " + equipo.getNombre() + " del " + fecha.aTexto() + " de " +
+                                       horaInicio.aTexto() + " a " + horaFin.aTexto() +
+                                       " ha sido cancelada. Motivo: " + motivo + ".");
 }
