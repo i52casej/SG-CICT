@@ -33,6 +33,18 @@ cmake --build build
 
 En Windows con MinGW, añade `-G "MinGW Makefiles"` a la primera orden.
 
+### Cuentas de ejemplo
+
+La contraseña de todas es `demo1234`. Las contraseñas se guardan sin cifrar, así que no uses ninguna real.
+
+| Correo | Perfil |
+|---|---|
+| `admin.demo@uco.es` | Administrador |
+| `tecnico.demo@uco.es` | Técnico |
+| `investigador.demo@uco.es` | Solicitante de la UCO |
+| `externo@laboratorios.example` | Solicitante externo |
+| `pendiente.demo@uco.es` | Cuenta pendiente de validar |
+
 ## Pruebas
 
 ```

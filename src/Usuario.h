@@ -27,6 +27,9 @@ public:
     void setEstadoCuenta(EstadoCuenta nuevoEstado) { estadoCuenta = nuevoEstado; }
 
     bool estaValidado() const;
+    void setContrasena(const std::string& nuevaContrasena); // lanza invalid_argument si no es válida
+    bool comprobarContrasena(const std::string& intento) const { return intento == contrasena; }
+    std::string getContrasena() const { return contrasena; } // solo para guardarla en el fichero
     std::shared_ptr<Incidencia> registrarIncidencia(Equipo& equipo, const std::string& descripcion); // HU-11
 
     static const std::vector<Usuario*>& listarUsuarios();
@@ -38,6 +41,7 @@ protected:
     EstadoCuenta estadoCuenta;
 
 private:
+    std::string contrasena; // sin cifrar: esta versión es una demostración
     static std::vector<Usuario*> usuarios; // todos los usuarios que existen
 };
 

@@ -19,6 +19,13 @@ Usuario::~Usuario() {
 
 bool Usuario::estaValidado() const { return estadoCuenta == EstadoCuenta::VALIDADA; }
 
+void Usuario::setContrasena(const std::string& nuevaContrasena) {
+    if (nuevaContrasena.size() < 4) throw std::invalid_argument("La contraseña debe tener al menos 4 caracteres");
+    if (nuevaContrasena.find(';') != std::string::npos)
+        throw std::invalid_argument("La contraseña no puede contener el carácter ;");
+    contrasena = nuevaContrasena;
+}
+
 const std::vector<Usuario*>& Usuario::listarUsuarios() { return usuarios; }
 
 // ----- HU-11 · Jesús -----

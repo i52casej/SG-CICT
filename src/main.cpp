@@ -108,6 +108,7 @@ static void solicitarAcceso(Almacen& almacen) { // HU-01
     if (!esUCO && perfil != "E" && perfil != "e") throw std::invalid_argument("Opción no válida");
     std::string nombre = preguntar("Nombre: ");
     std::string correo = preguntar("Correo: ");
+    std::string contrasena = preguntar("Contraseña (mínimo 4 caracteres): ");
     std::unique_ptr<Empresa> empresa;
     if (!esUCO) {
         std::string nombreEmpresa = preguntar("Empresa: ");
@@ -116,6 +117,7 @@ static void solicitarAcceso(Almacen& almacen) { // HU-01
     }
     auto solicitante = std::make_unique<Solicitante>(almacen.siguienteIdUsuario(), "", "", EstadoCuenta::PENDIENTE,
                                                      TipoPerfil::UCO);
+    solicitante->setContrasena(contrasena);
     solicitante->solicitarAcceso(nombre, correo, esUCO ? TipoPerfil::UCO : TipoPerfil::EXTERNO, empresa.get());
     if (empresa != nullptr) almacen.agregarEmpresa(std::move(empresa));
     almacen.agregarUsuario(std::move(solicitante));
@@ -213,7 +215,9 @@ static void menuUsuario(Usuario& usuario, Almacen& almacen) {
 
 static void iniciarSesion(Almacen& almacen) {
     Usuario* usuario = almacen.buscarUsuario(preguntar("Correo: "));
-    if (usuario == nullptr) throw std::invalid_argument("No hay ninguna cuenta con ese correo");
+    std::string contrasena = preguntar("Contraseña: ");
+    if (usuario == nullptr || !usuario->comprobarContrasena(contrasena))
+        throw std::invalid_argument("Correo o contraseña incorrectos");
     if (!usuario->estaValidado())
         throw std::runtime_error("Tu cuenta está " + aTexto(usuario->getEstadoCuenta()) + ": no puedes entrar");
     menuUsuario(*usuario, almacen);

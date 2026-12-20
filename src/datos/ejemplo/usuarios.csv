@@ -1,6 +1,6 @@
-ADMINISTRADOR;1;Admin Demo;admin.demo@uco.es;VALIDADA;;
-TECNICO;2;Técnico Demo;tecnico.demo@uco.es;VALIDADA;;
-SOLICITANTE;3;Investigador Demo;investigador.demo@uco.es;VALIDADA;UCO;
-SOLICITANTE;4;Externo Demo;externo@laboratorios.example;VALIDADA;EXTERNO;1
-SOLICITANTE;5;Pendiente UCO;pendiente.demo@uco.es;PENDIENTE;UCO;
-SOLICITANTE;6;Pendiente Externo;pendiente@laboratorios.example;PENDIENTE;EXTERNO;1
+ADMINISTRADOR;1;Admin Demo;admin.demo@uco.es;VALIDADA;;;demo1234
+TECNICO;2;Técnico Demo;tecnico.demo@uco.es;VALIDADA;;;demo1234
+SOLICITANTE;3;Investigador Demo;investigador.demo@uco.es;VALIDADA;UCO;;demo1234
+SOLICITANTE;4;Externo Demo;externo@laboratorios.example;VALIDADA;EXTERNO;1;demo1234
+SOLICITANTE;5;Pendiente UCO;pendiente.demo@uco.es;PENDIENTE;UCO;;demo1234
+SOLICITANTE;6;Pendiente Externo;pendiente@laboratorios.example;PENDIENTE;EXTERNO;1;demo1234

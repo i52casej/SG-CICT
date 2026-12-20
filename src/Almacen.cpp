@@ -64,7 +64,7 @@ void Almacen::cargarUsuarios(const std::string& origen) {
     for (const Fila& f : leerCsv(origen + "/empresas.csv", 3))
         empresas.push_back(std::make_unique<Empresa>(std::stoi(f[0]), f[1], f[2]));
 
-    for (const Fila& f : leerCsv(origen + "/usuarios.csv", 7)) {
+    for (const Fila& f : leerCsv(origen + "/usuarios.csv", 8)) {
         int id = std::stoi(f[1]);
         EstadoCuenta estado =
             leerEnum(f[4], {EstadoCuenta::PENDIENTE, EstadoCuenta::VALIDADA, EstadoCuenta::RECHAZADA});
@@ -81,6 +81,7 @@ void Almacen::cargarUsuarios(const std::string& origen) {
         } else {
             throw std::runtime_error("Rol desconocido: " + f[0]);
         }
+        usuarios.back()->setContrasena(f[7]);
     }
 }
 
@@ -135,7 +136,7 @@ void Almacen::guardar() {
             if (s->getEmpresa() != nullptr) empresa = std::to_string(s->getEmpresa()->getId());
         }
         filasUsuarios.push_back({u->getRol(), std::to_string(u->getId()), u->getNombre(), u->getCorreo(),
-                                 aTexto(u->getEstadoCuenta()), perfil, empresa});
+                                 aTexto(u->getEstadoCuenta()), perfil, empresa, u->getContrasena()});
     }
 
     for (const auto& e : equipos) {
