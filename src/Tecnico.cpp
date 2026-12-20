@@ -6,10 +6,7 @@
 #include "Incidencia.h"
 
 // ----- HU-12 · Jesús -----
-void Tecnico::cerrarIncidencia(Incidencia& /*incidencia*/) {
-    // PENDIENTE (HU-12): llamar a incidencia.cerrar()
-    throw std::logic_error("HU-12 pendiente: cerrarIncidencia()");
-}
+void Tecnico::cerrarIncidencia(Incidencia& incidencia) { incidencia.cerrar(); }
 
 // ----- HU-09 · Jesús -----
 void Tecnico::cambiarEstadoEquipo(Equipo& /*equipo*/, EstadoEquipo /*nuevoEstado*/) {
