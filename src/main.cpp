@@ -1,6 +1,7 @@
 #include <exception>
 #include <iostream>
 #include <string>
+#include <vector>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -51,21 +52,43 @@ static void mostrarReservas(const Solicitante& solicitante) {
                   << aTexto(r->getEstado()) << (r->getSolicitaTecnico() ? " | con solicitud de técnico" : "") << "\n";
 }
 
+static std::vector<std::shared_ptr<Reserva>> reservasConfirmadas(const Equipo& equipo) {
+    std::vector<std::shared_ptr<Reserva>> confirmadas;
+    for (const auto& r : equipo.getReservas())
+        if (r->getEstado() == EstadoReserva::CONFIRMADA) confirmadas.push_back(r);
+    return confirmadas;
+}
+
+// Auditoría (RNF4): anota las reservas que estaban confirmadas antes de la acción y ya no lo están
+static void registrarCancelaciones(const Usuario& usuario, const Almacen& almacen,
+                                   const std::vector<std::shared_ptr<Reserva>>& antes) {
+    for (const auto& r : antes)
+        if (r->getEstado() == EstadoReserva::CANCELADA)
+            almacen.registrarAccion(usuario, "Cancelada la reserva " + std::to_string(r->getId()) + " de " +
+                                                 r->getSolicitante().getCorreo());
+}
+
 static void reservarEquipo(Solicitante& solicitante, Almacen& almacen) { // HU-05
     Equipo& equipo = elegirEquipo(almacen);
     Date fecha = Date::desdeTexto(preguntar("Fecha (DD/MM/AAAA): "));
     Time inicio = Time::desdeTexto(preguntar("Hora de inicio (HH:MM): "));
     Time fin = Time::desdeTexto(preguntar("Hora de fin (HH:MM): "));
+    auto antes = reservasConfirmadas(equipo);
     auto reserva = solicitante.reservar(equipo, fecha, inicio, fin);
     almacen.guardar();
+    almacen.registrarAccion(solicitante, "Reserva " + std::to_string(reserva->getId()) + " de " + equipo.getNombre());
+    registrarCancelaciones(solicitante, almacen, antes);
     std::cout << "Reserva " << reserva->getId() << " confirmada.\n";
     if (reserva->getSolicitaTecnico()) std::cout << "Se ha adjuntado la solicitud de técnico de apoyo.\n";
 }
 
 static void registrarIncidencia(Usuario& usuario, Almacen& almacen) { // HU-11 y HU-12
     Equipo& equipo = elegirEquipo(almacen);
+    auto antes = reservasConfirmadas(equipo);
     auto incidencia = usuario.registrarIncidencia(equipo, preguntar("Descripción de la avería: "));
     almacen.guardar();
+    almacen.registrarAccion(usuario, "Incidencia " + std::to_string(incidencia->getId()) + " en " + equipo.getNombre());
+    registrarCancelaciones(usuario, almacen, antes);
     std::cout << "Incidencia " << incidencia->getId() << " registrada. El equipo queda "
               << aTexto(equipo.getEstado()) << ".\n";
 }
@@ -98,6 +121,7 @@ static void gestionarSolicitudes(Administrador& administrador, Almacen& almacen)
         throw std::invalid_argument("Opción no válida");
     }
     almacen.guardar();
+    almacen.registrarAccion(administrador, "Cuenta " + aTexto(elegido.getEstadoCuenta()) + ": " + elegido.getCorreo());
     std::cout << "La cuenta de " << elegido.getNombre() << " queda " << aTexto(elegido.getEstadoCuenta()) << ".\n";
 }
 
@@ -120,8 +144,10 @@ static void solicitarAcceso(Almacen& almacen) { // HU-01
     solicitante->setContrasena(contrasena);
     solicitante->solicitarAcceso(nombre, correo, esUCO ? TipoPerfil::UCO : TipoPerfil::EXTERNO, empresa.get());
     if (empresa != nullptr) almacen.agregarEmpresa(std::move(empresa));
+    const Usuario& nuevo = *solicitante; // sigue siendo válido después de moverlo al almacén
     almacen.agregarUsuario(std::move(solicitante));
     almacen.guardar();
+    almacen.registrarAccion(nuevo, "Solicitud de acceso");
     std::cout << "Solicitud enviada. Tu cuenta queda PENDIENTE hasta que la valide el administrador.\n";
 }
 
@@ -133,6 +159,7 @@ static void cambiarEstado(Tecnico& tecnico, Almacen& almacen) { // HU-09
     const EstadoEquipo estados[] = {EstadoEquipo::DISPONIBLE, EstadoEquipo::EN_MANTENIMIENTO, EstadoEquipo::AVERIADO};
     tecnico.cambiarEstadoEquipo(equipo, estados[opcion - 1]);
     almacen.guardar();
+    almacen.registrarAccion(tecnico, equipo.getNombre() + " pasa a " + aTexto(equipo.getEstado()));
     std::cout << equipo.getNombre() << " queda " << aTexto(equipo.getEstado()) << ".\n";
 }
 
@@ -156,6 +183,7 @@ static void cerrarIncidencia(Tecnico& tecnico, Almacen& almacen) { // HU-12
     Incidencia& elegida = *abiertas[numero - 1];
     tecnico.cerrarIncidencia(elegida);
     almacen.guardar();
+    almacen.registrarAccion(tecnico, "Cerrada la incidencia " + std::to_string(elegida.getId()));
     std::cout << "Incidencia cerrada. " << elegida.getEquipo().getNombre() << " queda "
               << aTexto(elegida.getEquipo().getEstado()) << ".\n";
 }

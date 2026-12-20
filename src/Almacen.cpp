@@ -31,8 +31,9 @@ static std::vector<Fila> leerCsv(const std::string& ruta, std::size_t columnas) 
     return filas;
 }
 
-static void escribirCsv(const std::string& ruta, const std::vector<Fila>& filas) {
-    std::ofstream fichero(ruta);
+static void escribirCsv(const std::string& ruta, const std::vector<Fila>& filas,
+                        std::ios::openmode modo = std::ios::trunc) {
+    std::ofstream fichero(ruta, std::ios::out | modo);
     for (const Fila& fila : filas) {
         for (std::size_t i = 0; i < fila.size(); i++) {
             if (i > 0) fichero << ';';
@@ -158,6 +159,12 @@ void Almacen::guardar() {
     escribirCsv(carpeta + "/reservas.csv", filasReservas);
     escribirCsv(carpeta + "/incidencias.csv", filasIncidencias);
     escribirCsv(carpeta + "/usuarios.csv", filasUsuarios); // el último: indica que hay datos guardados
+}
+
+void Almacen::registrarAccion(const Usuario& usuario, const std::string& accion) const {
+    // Se abre con app para añadir al final: las acciones anteriores no se borran
+    escribirCsv(carpeta + "/auditoria.csv",
+                {{Date::hoy().aTexto(), Time::ahora().aTexto(), usuario.getCorreo(), accion}}, std::ios::app);
 }
 
 Usuario* Almacen::buscarUsuario(const std::string& correo) const {
