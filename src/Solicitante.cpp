@@ -29,7 +29,8 @@ void Solicitante::solicitarAcceso(const std::string& nombre, const std::string& 
         throw std::invalid_argument("Un usuario de la UCO debe usar un correo @uco.es");
 
     // Los externos indican su empresa y su vínculo con la UCO
-    if (tipoPerfil == TipoPerfil::EXTERNO && (empresa == nullptr || empresa->getVinculoUCO().empty()))
+    if (tipoPerfil == TipoPerfil::EXTERNO &&
+        (empresa == nullptr || empresa->getNombre().empty() || empresa->getVinculoUCO().empty()))
         throw std::invalid_argument("Un usuario externo debe indicar su empresa y su vínculo con la UCO");
 
     // La cuenta queda pendiente hasta que la valide el administrador (HU-02)

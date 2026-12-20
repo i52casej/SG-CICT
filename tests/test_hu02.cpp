@@ -114,3 +114,31 @@ TEST(PU02_ValidarRechazar, ErrorAlRechazarCuentaYaValidada) {
     EXPECT_THROW(admin.rechazarSolicitud(eva), std::runtime_error);
     EXPECT_EQ(eva.getEstadoCuenta(), EstadoCuenta::VALIDADA);
 }
+
+// ===== HU-01 · Solicitar acceso (bloque 2, pruebas añadidas tras corregir un error) =====
+
+// Caso normal: un usuario de la UCO con correo @uco.es queda PENDIENTE
+TEST(HU01_SolicitarAcceso, UsuarioUCOQuedaPendiente) {
+    Solicitante nuevo(10, "", "", EstadoCuenta::PENDIENTE, TipoPerfil::UCO);
+
+    nuevo.solicitarAcceso("Ana", "ana.nueva@uco.es", TipoPerfil::UCO, nullptr);
+
+    EXPECT_EQ(nuevo.getCorreo(), "ana.nueva@uco.es");
+    EXPECT_EQ(nuevo.getEstadoCuenta(), EstadoCuenta::PENDIENTE);
+}
+
+// Caso de error: un usuario de la UCO no puede usar un correo de otro dominio
+TEST(HU01_SolicitarAcceso, ErrorCorreoNoUCO) {
+    Solicitante nuevo(10, "", "", EstadoCuenta::PENDIENTE, TipoPerfil::UCO);
+
+    EXPECT_THROW(nuevo.solicitarAcceso("Ana", "ana@gmail.com", TipoPerfil::UCO, nullptr), std::invalid_argument);
+}
+
+// Caso de error (error corregido): un externo no puede dejar vacío el nombre de la empresa
+TEST(HU01_SolicitarAcceso, ErrorExternoSinNombreDeEmpresa) {
+    Empresa sinNombre(9, "", "Proyecto social con la UCO");
+    Solicitante nuevo(10, "", "", EstadoCuenta::PENDIENTE, TipoPerfil::EXTERNO);
+
+    EXPECT_THROW(nuevo.solicitarAcceso("Luis", "luis@lab.example", TipoPerfil::EXTERNO, &sinNombre),
+                 std::invalid_argument);
+}
