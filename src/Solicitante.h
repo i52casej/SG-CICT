@@ -29,6 +29,7 @@ public:
     float horasReservadasEnDia(const Date& fecha) const;    // HU-05
 
 private:
+    void aplicarPrioridad(Equipo& equipo, const Date& fecha, const Time& horaInicio, const Time& horaFin); // HU-07
     TipoPerfil tipoPerfil;
     Empresa* empresa; // nullptr si es de la UCO
     std::vector<std::shared_ptr<Reserva>> reservas;

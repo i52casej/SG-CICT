@@ -65,7 +65,7 @@ std::shared_ptr<Reserva> Solicitante::reservar(Equipo& equipo, const Date& fecha
     float horasNuevas = (horaFin.enMinutos() - horaInicio.enMinutos()) / 60.0f;
     if (horasReservadasEnDia(fecha) + horasNuevas > MAX_HORAS_DIA)
         throw std::runtime_error("No puedes reservar más de dos horas al día");
-    if (!equipo.estaDisponible(fecha, horaInicio, horaFin)) throw std::runtime_error("El equipo no está disponible en esa franja");
+    if (!equipo.estaDisponible(fecha, horaInicio, horaFin)) aplicarPrioridad(equipo, fecha, horaInicio, horaFin);
 
     // Creación de la reserva
     auto reserva = std::make_shared<Reserva>(*this, equipo, fecha, horaInicio, horaFin);
@@ -74,4 +74,24 @@ std::shared_ptr<Reserva> Solicitante::reservar(Equipo& equipo, const Date& fecha
     equipo.agregarReserva(reserva);
     agregarReserva(reserva);
     return reserva;
+}
+
+
+// ----- HU-07 · David -----
+void Solicitante::aplicarPrioridad(Equipo& equipo, const Date& fecha, const Time& horaInicio, const Time& horaFin) {
+    const std::string error = "El equipo no está disponible en esa franja";
+    if (!esUCO() || equipo.getEstado() != EstadoEquipo::DISPONIBLE) throw std::runtime_error(error);
+
+    // 1. Buscar las reservas que ocupan la franja
+    std::vector<std::shared_ptr<Reserva>> conflictos;
+    for (const auto& reserva : equipo.getReservas()) {
+        if (reserva->getEstado() == EstadoReserva::CONFIRMADA && reserva->getFecha() == fecha &&
+            reserva->seSolapaCon(horaInicio, horaFin)) {
+            if (reserva->getSolicitante().esUCO()) throw std::runtime_error(error);
+            conflictos.push_back(reserva);
+        }
+    }
+
+    // 2. Cancelarlas cuando ya se sabe que todas son de externos
+    for (const auto& reserva : conflictos) reserva->cancelar("prioridad de la UCO");
 }
