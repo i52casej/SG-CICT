@@ -60,7 +60,8 @@ std::shared_ptr<Reserva> Solicitante::reservar(Equipo& equipo, const Date& fecha
     if (!estaValidado()) throw std::runtime_error("Tu cuenta no está validada");
     if (!(horaInicio < horaFin)) throw std::invalid_argument("La hora de fin debe ser posterior a la de inicio");
     if (fecha < Date::hoy()) throw std::invalid_argument("La fecha ya ha pasado");
-
+    if (fecha == Date::hoy() && horaInicio < Time::ahora()) throw std::invalid_argument("La hora de inicio ya ha pasado");
+    
     float horasNuevas = (horaFin.enMinutos() - horaInicio.enMinutos()) / 60.0f;
     if (horasReservadasEnDia(fecha) + horasNuevas > MAX_HORAS_DIA)
         throw std::runtime_error("No puedes reservar más de dos horas al día");

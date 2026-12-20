@@ -66,3 +66,11 @@ TEST(PU04_Reservar, MasDeDosHoras) {
 
     EXPECT_THROW(ana.reservar(equipo, Date{10, 1, 2030}, Time{10, 0}, Time{12, 30}), std::runtime_error);
 }
+
+// Caso de error: la reserva es para hoy, pero la hora ya ha pasado
+TEST(PU04_Reservar, HoraPasada) {
+    Solicitante ana(1, "Ana", "ana@uco.es", EstadoCuenta::VALIDADA, TipoPerfil::UCO);
+    Equipo equipo(1, "Centrífuga", "Centrífuga", "Lab 1", "Edificio A", EstadoEquipo::DISPONIBLE, false);
+
+    EXPECT_THROW(ana.reservar(equipo, Date::hoy(), Time{0, 0}, Time{1, 0}), std::invalid_argument);
+}

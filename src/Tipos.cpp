@@ -5,6 +5,12 @@
 #include <ctime>
 #include <stdexcept>
 
+Time Time::ahora() {
+    std::time_t ahora = std::time(nullptr);
+    std::tm* local = std::localtime(&ahora);
+    return Time{local->tm_hour, local->tm_min};
+}
+
 std::string aTexto(TipoPerfil valor) {
     return valor == TipoPerfil::UCO ? "UCO" : "EXTERNO";
 }

@@ -35,6 +35,7 @@ struct Time {
     int minuto;
 
     static Time desdeTexto(const std::string& texto); // lanza invalid_argument
+    static Time ahora();
     std::string aTexto() const;
     int enMinutos() const; // minutos desde las 00:00
     bool operator<(const Time& otra) const;
