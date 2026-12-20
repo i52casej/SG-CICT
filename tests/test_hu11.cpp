@@ -150,3 +150,39 @@ TEST(PU06_Bloqueo, CancelarReservaYaCancelada) {
 
     EXPECT_THROW(reserva->cancelar("prueba"), std::runtime_error);
 }
+
+// ===== HU-09 · Cambiar estado del equipo (RF19, CU11) =====
+
+// Caso normal: el técnico pone el equipo en mantenimiento
+TEST(HU09_CambiarEstado, PonerEnMantenimiento) {
+    Tecnico pepe(1, "Pepe", "pepe@uco.es", EstadoCuenta::VALIDADA);
+    Equipo equipo(1, "Centrífuga", "Centrífuga", "Lab 1", "Edificio A", EstadoEquipo::DISPONIBLE, false);
+
+    pepe.cambiarEstadoEquipo(equipo, EstadoEquipo::EN_MANTENIMIENTO);
+
+    EXPECT_EQ(equipo.getEstado(), EstadoEquipo::EN_MANTENIMIENTO);
+}
+
+// Caso límite: tras cerrar la incidencia ya se puede marcar como disponible
+TEST(HU09_CambiarEstado, DisponibleTrasCerrarIncidencia) {
+    Solicitante ana(1, "Ana", "ana@uco.es", EstadoCuenta::VALIDADA, TipoPerfil::UCO);
+    Tecnico pepe(2, "Pepe", "pepe@uco.es", EstadoCuenta::VALIDADA);
+    Equipo equipo(1, "Centrífuga", "Centrífuga", "Lab 1", "Edificio A", EstadoEquipo::DISPONIBLE, false);
+    auto incidencia = ana.registrarIncidencia(equipo, "No arranca el rotor");
+    pepe.cerrarIncidencia(*incidencia);
+    pepe.cambiarEstadoEquipo(equipo, EstadoEquipo::EN_MANTENIMIENTO);
+
+    EXPECT_NO_THROW(pepe.cambiarEstadoEquipo(equipo, EstadoEquipo::DISPONIBLE));
+    EXPECT_EQ(equipo.getEstado(), EstadoEquipo::DISPONIBLE);
+}
+
+// Caso de error: con una incidencia abierta no se puede marcar como disponible
+TEST(HU09_CambiarEstado, DisponibleConIncidenciaAbierta) {
+    Solicitante ana(1, "Ana", "ana@uco.es", EstadoCuenta::VALIDADA, TipoPerfil::UCO);
+    Tecnico pepe(2, "Pepe", "pepe@uco.es", EstadoCuenta::VALIDADA);
+    Equipo equipo(1, "Centrífuga", "Centrífuga", "Lab 1", "Edificio A", EstadoEquipo::DISPONIBLE, false);
+    ana.registrarIncidencia(equipo, "No arranca el rotor");
+
+    EXPECT_THROW(pepe.cambiarEstadoEquipo(equipo, EstadoEquipo::DISPONIBLE), std::runtime_error);
+    EXPECT_EQ(equipo.getEstado(), EstadoEquipo::AVERIADO);
+}
