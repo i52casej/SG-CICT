@@ -19,7 +19,7 @@ Práctica final de Ingeniería del Software, curso 2026/27 · **Equipo 405**
 
 ## Vídeo tutorial
 
-Enlace: pendiente de grabar.
+Enlace: https://drive.google.com/file/d/19cGb8-YjW6X1oj6z5CMs1NpE7B8Xsmn_/view?usp=sharing
 
 ## Compilar y ejecutar
 
